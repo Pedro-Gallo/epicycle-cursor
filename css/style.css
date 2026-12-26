@@ -1,0 +1,13 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #161c2b; }
+canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
+#panel {
+  position: fixed; top: 16px; left: 16px; width: 250px; padding: 14px 16px;
+  font: 13px/1.4 system-ui, sans-serif; color: #c9d1dc;
+  background: rgba(24, 31, 47, .88); border: 1px solid #36425a; border-radius: 8px;
+}
+#panel[hidden] { display: none; }
+#panel label { display: block; margin-bottom: 10px; }
+#panel .row { display: flex; justify-content: space-between; }
+#panel output, #stats { font-variant-numeric: tabular-nums; color: #ffbe73; }
+#panel input[type=range] { width: 100%; margin: 4px 0 0; accent-color: #ffbe73; }
+#panel p { margin: 8px 0 0; color: #8d98a8; }
