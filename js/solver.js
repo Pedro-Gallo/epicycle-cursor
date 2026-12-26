@@ -3,13 +3,11 @@
 
 const HALF_SPEED = 200;   // mouse speed (px/s) at which activity() is 1/2
 
-// Sizes from 1 to q with a constant ratio; the first is capped so that the reachable disk has no hole.
+// Sizes from 1 to q in equal steps, scaled so that they add up to reach.
 function makeRadii(n, q, reach) {
-  const r = Array.from({ length: n }, (_, i) => Math.pow(q, i / (n - 1)));
-  const others = r.slice(1).reduce((a, b) => a + b, 0);
-  r[0] = Math.min(r[0], 0.7 * others);
-  const scale = reach / (r[0] + others);
-  return r.map(x => x * scale);
+  const r = Array.from({ length: n }, (_, i) => 1 - (1 - q) * i / (n - 1));
+  const total = r.reduce((a, b) => a + b, 0);
+  return r.map(x => x * reach / total);
 }
 
 // base * (1, -1, 2, -2, 3, ...)

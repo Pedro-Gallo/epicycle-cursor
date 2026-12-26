@@ -1,7 +1,7 @@
 "use strict";
 
 const DT = 1 / 240;   // simulation step (s)
-const REACH = 1.2;    // total arm length / distance from center to a corner
+const REACH = 1.05;   // total arm length / distance from center to a corner
 
 function start() {
   const canvas = document.getElementById("canvas");

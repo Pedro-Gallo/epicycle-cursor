@@ -2,7 +2,7 @@
 
 const CONTROLS = [
   { id: "count",  label: "Circles N",               min: 5, max: 60, step: 1,    value: 10 },
-  { id: "taper",  label: "Last / first size q",     min: 0.05, max: 1, step: 0.05, value: 0.1 },
+  { id: "taper",  label: "Last / first size q",     min: 0.05, max: 1, step: 0.05, value: 0.05 },
   { id: "lambda", label: "Eagerness λ (1/s)",       min: 1, max: 30, step: 0.5,  value: 10 },
   { id: "kappa",  label: "Mouse smoothing κ (1/s)", min: 2, max: 40, step: 1,    value: 5 },
   { id: "speed",  label: "Natural speed",           min: 0, max: 2,  step: 0.05, value: 0.3 },
