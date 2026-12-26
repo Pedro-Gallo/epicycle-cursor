@@ -1,6 +1,6 @@
 # A chain of circles that follows the mouse
 
-**Abstract.** A planar chain of $N$ circles with fixed radii has its tip driven to a moving target, the mouse. The angles are the only unknowns. At each instant the angular velocities are the ones closest to a prescribed "natural" motion among all those that give the tip the desired velocity. The natural motion fades out as the mouse slows down, so the circles turn with the mouse and rest with it. This note derives that law, proves its main properties, including that the circles always come to rest when the mouse does, and describes the discrete algorithm in `js/solver.js`. An appendix treats the variant in which the circles keep turning.
+**Abstract.** A planar chain of $N$ circles with fixed radii has its tip driven to a moving target, the mouse. The angles are the only unknowns. At each instant the angular velocities are the ones closest to a prescribed "natural" motion among all those that give the tip the desired velocity. The natural motion fades out as the mouse slows down, so the circles turn with the mouse and rest with it. This note derives that law, proves its main properties, including that the circles always come to rest when the mouse does, and describes the discrete algorithm in `js/solver.js`.
 
 **Convention.** Definitions, propositions and proofs are mathematics. Anything measured from the running solver is labelled **Observed** and refers to the setup in Section 13.
 
@@ -31,8 +31,6 @@ The paper borrows one idea from each of several fields, each to answer a specifi
 | What if the arm gets stuck in a straight line? | damped least squares | numerical analysis, robotics | 8 |
 | Do the circles really come to rest? | energy-like (Lyapunov) functions | dynamical systems | 9 |
 | How does a computer run this? | time discretization | numerical analysis | 10 |
-
-The project has two pages. `still.html` is the version described here. In `index.html` the circles keep turning when the mouse stops. The two differ in a single factor, and Appendix A studies the second one.
 
 None of these ideas is new by itself. Section 14 lists where they come from and what is closest to this project.
 
@@ -242,7 +240,7 @@ Inside the window $|m|\le C=\tfrac56R<0.98R$, so $\bar m=m$. The clamp only matt
 
 We know that a suitable pose exists for every point of the window. The direct approach would be to solve $z(\theta)=m$ for $\theta$ at every frame. This is awkward: the equation is nonlinear and has infinitely many solutions, and two consecutive frames could pick very different ones, so the circles would jump.
 
-Robotics suggests working with *velocities* instead. The relation between the angular velocities $\theta'$ and the tip velocity $z'$ is linear, and integrating a velocity gives a continuous motion with no jumps. This is known as *resolved motion rate control* [1].
+Robotics suggests working with *velocities* instead. The relation between the angular velocities $\theta'$ and the tip velocity $z'$ is linear, and integrating a velocity gives a continuous motion with no jumps. This is known as *resolved motion rate control*.
 
 To find the relation, differentiate Definition 1 along $\theta(t)$:
 
@@ -356,7 +354,7 @@ The total error splits as $\bar m-z=(\bar m-s)+e$. The first term is the smoothi
 
 ### 5.3 When should the circles turn?
 
-The natural speeds are a preference, and we are free to decide how strong it is at each moment. If it always had full strength, the circles would keep turning under a still mouse (Appendix A). We want them to rest, so the preference must disappear when the mouse stops.
+The natural speeds are a preference, and we are free to decide how strong it is at each moment. If it always had full strength, the circles would want to turn even under a still mouse. We want them to rest, so the preference must disappear when the mouse stops.
 
 The simplest way is a switch: natural speeds on while the mouse moves, off when it stops. But a switch makes the angular velocities jump, and it needs a rule to decide what counts as stopped. We use a dimmer instead: a factor between 0 and 1 that grows smoothly with the speed of the mouse. We call it the *activity* and write it $\zeta$.
 
@@ -444,7 +442,7 @@ $$
 
 with equality iff $y=0$. $\blacksquare$
 
-The proof uses nothing about $\hat\omega$ except that it is a given vector. The same holds for Propositions 9 to 13, so they are valid for any activity, including $\zeta=1$.
+The proof uses nothing about $\hat\omega$ except that it is a given vector. The same holds for Propositions 9 to 13, so they are valid for any value of the activity introduced in Section 5.3.
 
 Although there are $N$ unknowns, the only matrix to invert is the $2\times2$ matrix $M$. This is what makes the method cheap.
 
@@ -459,7 +457,7 @@ $$
 
 Theorem 1 gives the motion, but it does not show how the circles can turn on their own without disturbing the tip. For that we separate the formula into two parts: one that moves the tip and one that does not.
 
-The second part exists because the arm is redundant. If $Jy=0$, then turning the circles with velocities $y$ leaves the tip where it is, because their effects cancel out. Your own arm can do this: with the hand resting on a table and the shoulder still, the elbow can still move. The set of all such $y$ is the *kernel* of $J$, written $\ker J$. In robotics it is called the null space, and using it for a secondary goal is a classical technique [2]. Our secondary goal is to turn at the wanted speeds.
+The second part exists because the arm is redundant. If $Jy=0$, then turning the circles with velocities $y$ leaves the tip where it is, because their effects cancel out. Your own arm can do this: with the hand resting on a table and the shoulder still, the elbow can still move. The set of all such $y$ is the *kernel* of $J$, written $\ker J$. In robotics it is called the null space, and using it for a secondary goal is a classical technique. Our secondary goal is to turn at the wanted speeds.
 
 Two matrices do the separation. The *pseudoinverse* $J^+$ turns a tip velocity into the smallest angular velocity that produces it. The matrix $P$ takes any angular velocity and keeps only the part that does not move the tip. Assume in this section that $M$ is invertible, and define
 
@@ -544,7 +542,7 @@ $$
 \mu=\frac{a+c}{2}-\sqrt{\left(\frac{a-c}{2}\right)^2+b^2}.
 $$
 
-The remedy is to give up a little accuracy in exchange for reasonable speeds. We add a small number $d>0$, the *damping*, to the diagonal of $M$ before inverting it, so that the matrix is never close to singular. In statistics and numerical analysis this is known as Tikhonov or ridge regularization. In robotics it is called *damped least squares* [3, 4]. (It is unrelated to the friction of the spring in Section 5, which is also called damping.)
+The remedy is to give up a little accuracy in exchange for reasonable speeds. We add a small number $d>0$, the *damping*, to the diagonal of $M$ before inverting it, so that the matrix is never close to singular. In statistics and numerical analysis this is known as Tikhonov or ridge regularization. In robotics it is called *damped least squares*. (It is unrelated to the friction of the spring in Section 5, which is also called damping.)
 
 Damping makes the tip less accurate, so we want it only where it is needed. We choose a threshold $\tau$. When $\mu\ge\tau$ there is no damping, and the law of Section 6 is used unchanged. When $\mu$ falls below $\tau$, the damping grows smoothly from $0$ up to $\tau$, which it reaches in a singular pose.
 
@@ -697,8 +695,6 @@ $$
 
 wherever $e\ne0$. Since $|f|$ decays exponentially, so does $|e|$. Then $e\to0$ and $z=s-e\to\bar m$. Finally $|\theta'|\le\lambda K|e|+|b|$ has a finite integral. So every $\int|\theta_k'|dt$ is finite, and $\theta(t)$ converges. $\blacksquare$
 
-The energy argument would fail with $\zeta=1$: the term $b$ would then contain $(I-GJ)\omega$ at full strength and would not die out.
-
 ### 9.2 Where it stops
 
 The theorem does not say *which* pose the chain stops in. To see what is possible, we look for the *equilibria*: the states $(s,s',\theta)$ that do not change.
@@ -714,7 +710,7 @@ The theorem does not say *which* pose the chain stops in. To see what is possibl
 Three consequences:
 
 - **Any pose will do.** Every nonsingular pose with the tip on the mouse is a rest pose. By Section 7 these poses form a family of dimension $N-2$ around each of them, and the chain simply stops in the one it has reached. The final pose therefore depends on the path of the mouse and not only on its last position.
-- **Damping does no harm at rest.** In a damped pose with $\mu>0$ the chain can only rest with the tip exactly on the mouse. With $\zeta=1$ this is not so (Appendix A.2).
+- **Damping does no harm at rest.** In a damped pose with $\mu>0$ the chain can only rest with the tip exactly on the mouse.
 - **One exception remains.** In an exactly singular pose the tip could rest away from the mouse, with the error pointing along the links. We have not excluded this case, but it did not occur in the simulations.
 
 **Observed (rest).** In 600 runs (40 for each combination of $N\in\lbrace5,6,12,20,60\rbrace$ and $q\in\lbrace0.05,0.1,1\rbrace$), the mouse appeared at a random point of the window and stayed there. In every run all circles were below $10^{-3}$ rad/s after at most 3.2 s. At the end the tip was on the mouse up to rounding (less than $10^{-10}$ px). This includes 13 runs, all with $N=5$ or $6$, that passed through damped poses.
@@ -845,7 +841,7 @@ input: theta[1..N], s, nu, r, omega, mouse m, lambda, kappa, h
 11  theta_k <- theta_k + h (what_k + eta . u_k)                loop over k
 ```
 
-Here `what` stands for $\hat\omega$. The always-turning version skips step 6 and uses `omega` itself.
+Here `what` stands for $\hat\omega$.
 
 **Cost.** Steps 1 (which sums the radii), 4, 6, 7 and 11 are single loops over $k$; the rest take constant time. So a step costs $O(N)$. The $N\times N$ matrix $P$ is never formed.
 
@@ -896,210 +892,27 @@ The method does what we asked of it, but with some costs and some open questions
 2. **Damped poses.** Exact tracking is guaranteed only while $\mu\ge\tau$. **Observed:** for $N=5$ the tip error $|e|$ reached tens of pixels in some fast motions. It vanished once the mouse stopped.
 3. **Singular rest.** Theorem 2 proves that the circles always stop, but it puts the tip on the mouse only if the chain stays away from singular poses. This was always so in the simulations, but it is not proved.
 4. **Local rule.** The law is optimal at each instant and does not plan ahead. Nothing in it steers away from singular poses.
-5. **Path dependence.** The same mouse position can correspond to different poses, depending on the history. This is known for redundant robot arms: even when the hand repeats a closed path, the joints need not return to where they started [5].
+5. **Path dependence.** The same mouse position can correspond to different poses, depending on the history. This is known for redundant robot arms: even when the hand repeats a closed path, the joints need not return to where they started.
 6. **Slow mouse.** The activity depends only on the speed. A mouse that moves very slowly gives very little natural turning, and the motion is then almost only the tracking part $J^+v$. The value $V_{1/2}=200$ px/s was chosen by eye.
 7. **Changes of $r$.** The radii are constant during motion, but moving the $N$ or $q$ slider or resizing the window recomputes them, and the tip jumps. The chain then moves back to the mouse, even if the mouse is still.
 
 ## 13. Simulation setup
 
-All **Observed** values come from `js/solver.js`, run unmodified in headless Chrome by temporary scripts that are not in the repository. In the main text `rest` is on, as in `still.html`. In Appendix A it is off, as in `index.html`.
+All **Observed** values come from `js/solver.js`, run in headless Chrome by temporary scripts that are not in the repository.
 
 - Window $1920\times1080$, so $C=1101.5$ px and $R=1321.7$ px.
 - Unless stated otherwise, $\lambda=10$, $\kappa=5$, $\omega_0=0.3$ and $h=1/240$.
 - The three moving paths are: a circle of radius 400 px at 2000 px/s; jumps between the corners of the window every 2 s; and the smooth curve $(600\sin1.3t,\ 330\cos1.9t)$ px.
 - Runs on the moving paths last 60 s, and the straight line is followed for 3.6 s.
 - The mouse is updated at every step, and errors are measured after the step.
-- Initial angles are those of the page, except in half of the rest runs of Section 9 and in most of the freezing runs of Appendix A, which used random angles.
+- Initial angles are those of the page, except in half of the rest runs of Section 9, which used random angles.
 - The rest runs of Section 9 last 30 s (20 s for $N=60$).
-- In Appendix A, still-mouse runs last 60 or 120 s, and errors are recorded after the first 5 s. A run counts as frozen if $\max_k|\theta_k'|<10^{-3}$ rad/s during the last 10 s of a 120 s run.
 
 ## 14. Related work
 
-**The method.** The control law is a known one in robotics. Moving a hand through the pseudoinverse of the Jacobian goes back to Whitney [1]. Using the null space of a redundant arm for a secondary goal is usually credited to Liégeois [2], who used it to keep joints away from their limits. Damped least squares was introduced independently by Nakamura and Hanafusa [3] and by Wampler [4]. Buss [6] gives an accessible introduction to these methods for computer graphics.
+**Similar animations.** Two kinds of web animation are similar to this one. The first shares its look, and the second shares its behavior.
 
-**Similar animations.** Two families of web demos come close, each from one side:
+- *Fourier epicycles* look the same, but they replay a drawing that is known in advance. The radii come from that drawing, and the tip does not follow a live mouse.
+- *Chains that reach for the pointer*, often drawn as tentacles or robot arms, do follow a live mouse, and their segments have fixed lengths. But they are not drawn as circles, and their joints have no preferred speeds. Many of them use FABRIK, a geometric method that moves the joints directly and does not need a Jacobian.
 
-- *Fourier epicycle demos* have the same look, but the user first draws a shape and the circles then replay it. Their radii come from the drawing, and the tip does not follow a live mouse.
-- *Inverse kinematics demos* have chains of fixed-length segments that reach for the pointer, for example tentacles [7]. They often use FABRIK [8], a geometric method that moves the joints directly and does not use a Jacobian.
-
-**What is specific to this project.** The combination: the secondary goal is a set of Fourier-like speeds, scaled by the speed of the mouse, so that a mouse-following arm looks like epicycles while it moves and rests when the mouse does. A short web search in December 2026 found no other project that does this. That is not proof that none exists.
-
-## Appendix A. The always-turning version
-
-In `index.html` the natural speeds always have full strength: $\zeta=1$ and $\hat\omega=\omega$. Everything up to Section 8 except Section 5.3, and Propositions 15 and 16, holds without change. Theorem 2 does not, and a new question takes its place: do the circles really turn forever?
-
-### A.1 Motion with a still mouse
-
-If the mouse is still, the pose is undamped and the transients have died out, then $s'=0$, $e=0$, $v=0$, and
-
-$$
-\theta'=P\omega .
-$$
-
-The tip stays fixed and the circles keep turning as long as $P\omega\ne0$.
-
-Will this last forever? To find out, we look for a quantity that always moves in one direction. A good candidate is $\Phi=\omega_1\theta_1+\dots+\omega_N\theta_N$, which measures how far the circles have turned in their preferred directions. The next result shows that $\Phi$ never decreases, which leaves only two possible futures: either the circles make more and more turns, or they slowly come to rest.
-
-The condition $\mu\ge\mu_0>0$ below says that the pose stays away from the bad poses of Section 8.
-
-**Proposition A1 (still-mouse motion is a gradient ascent).** Let $\omega\ne0$ and $\Phi(\theta)=\omega^T\theta=\sum_k\omega_k\theta_k$. Along $\theta'=P\omega$,
-
-$$
-\frac{d\Phi}{dt}=\omega^TP\omega=\omega^TP^TP\omega=|P\omega|^2\ge0 .
-$$
-
-If the trajectory also stays in a region $\mu\ge\mu_0>0$, one of these holds:
-
-1. $\Phi\to\infty$, and at least one circle turns through an unbounded angle; or
-2. $\Phi$ stays bounded and $\theta'\to0$.
-
-*Proof.* The derivative formula uses $P=P^T=P^2$. So $\Phi$ is nondecreasing, and it either diverges to $\infty$ or converges.
-
-If $\Phi\to\infty$, then $|\theta|\ge\Phi/|\omega|\to\infty$, which is case 1.
-
-If $\Phi$ converges, $f(t)=|P\omega|^2$ has a finite integral over $[0,\infty)$. As a function of the angles modulo $2\pi$, $P$ is smooth on the compact set $\mu\ge\mu_0$, so its derivatives are bounded there. Also $|\theta'|\le|\omega|$. So $f'$ is bounded and $f$ is uniformly continuous. A nonnegative, uniformly continuous, integrable function tends to 0, so $\theta'=P\omega\to0$. $\blacksquare$
-
-The proposition does not say which case occurs. Perpetual motion is therefore **not** proved in general.
-
-**Observed.** $N=20$, $q=0.1$, 40 mouse positions: in every run the circles were still turning during the last 10 s of 120 s. In one such run $\Phi$ was checked at every step after the first 5 s, and it never decreased.
-
-### A.2 When does the motion stop?
-
-So the circles either turn forever or come to rest. In this version a frozen picture is not what we want, so we need to know when the second case can happen. We proceed in the usual order: first find the equilibria, and then ask which of them attract the motion.
-
-Let $m$ be constant with $|m|\le0.98R$, so $\bar m=m$. The state of the whole system consists of the smoothed mouse $s$, its velocity $s'$ and the pose $\theta$. The circles stop when $P\omega=0$, that is, when no part of the natural motion can be done without moving the tip. In terms of linear algebra, $\omega$ must then be a combination of the two rows of $J$. The set of these combinations is the *row space* of $J$, written $\mathrm{row}(J)$.
-
-**Proposition A2.** Let $\mu\ge\tau$ (no damping).
-
-1. At any instant, $\theta'=0$ iff $v=0$ and $\omega$ lies in the row space $\mathrm{row}(J)=\lbrace J^T\eta:\eta\in\mathbb{R}^2\rbrace$.
-2. The state is an equilibrium iff $s=m$, $s'=0$, $z=m$ and $\omega\in\mathrm{row}(J)$.
-
-*Proof.* By Proposition 9, $|\theta'|^2=|J^+v|^2+|P\omega|^2$, so $\theta'=0$ iff both terms vanish. $JJ^+=I$ makes $J^+$ injective, so $J^+v=0$ iff $v=0$. And $P\omega=0$ iff $\omega\in(\ker J)^\perp=\mathrm{row}(J)$. This proves 1.
-
-For 2, $s$ is constant iff $s'=0$ and $0=s''=\kappa^2(m-s)$. Then $v=\lambda(m-z)$, which is zero iff $z=m$. Apply 1. $\blacksquare$
-
-So the condition $\omega\in\mathrm{row}(J)$ stops the motion only once $v=0$. If $v\neq0$, the pose still moves with $\theta'=J^+v$.
-
-**Damped equilibria.** The proposition assumes that there is no damping. With damping the circles can also stop, but then the tip does not rest on the mouse. Let $0<\mu<\tau$, so $J$ still has rank 2 and $J^T$ is injective. Put $\eta=-(M+dI)^{-1}(v-J\omega)$. Then
-
-$$
-\theta'=0\quad\Longleftrightarrow\quad\omega=J^T\eta .
-$$
-
-So $\omega\in\mathrm{row}(J)$ is still necessary. Insert $J\omega=M\eta$ into the definition of $\eta$ and solve for $v$:
-
-$$
-(M+dI)\eta=M\eta-v\quad\Longrightarrow\quad v=-d\eta .
-$$
-
-At equilibrium $s=m$ and $s'=0$, so $v=\lambda(m-z)$ and
-
-$$
-m-z=-\frac{d}{\lambda}\eta .
-$$
-
-For $\omega\neq0$ we have $\eta\ne0$, so a damped equilibrium stops *away* from the mouse.
-
-### A.3 Finding the equilibria
-
-The condition $\omega\in\mathrm{row}(J)$ is short, but it does not say where the mouse has to be. We can make it explicit. It means that $\omega=J^T\eta$ for some vector $\eta\in\mathbb{R}^2$. We describe $\eta$ by its length $\rho$ and its angle $\beta$. The condition then fixes the sine of each angle $\theta_k-\beta$. The cosine is known only up to a sign $\varepsilon_k=\pm1$, because two angles in each turn have the same sine.
-
-So every equilibrium is described by $\rho$, $\beta$ and $N$ signs. The angle $\beta$ only rotates the whole picture. This gives a list that a computer can go through.
-
-**Proposition A3 (explicit equilibria).** Let $\omega_0>0$. The undamped equilibrium poses are those poses with $\mu\ge\tau$ for which there are $\rho>0$, $\beta\in\mathbb{R}$ and signs $\varepsilon_k\in\lbrace-1,1\rbrace$ with $\rho\ge\max_k|\omega_k|/r_k$ and
-
-$$
-\sin(\theta_k-\beta)=-\frac{\omega_k}{\rho r_k},\qquad
-\cos(\theta_k-\beta)=\varepsilon_k\sqrt{1-\frac{\omega_k^2}{\rho^2r_k^2}} .
-$$
-
-The corresponding mouse distance satisfies
-
-$$
-|m|^2=\left(\sum_k\varepsilon_k\sqrt{r_k^2-\frac{\omega_k^2}{\rho^2}}\right)^2+\frac{1}{\rho^2}\left(\sum_k\omega_k\right)^2 .
-$$
-
-*Proof.* By Proposition A2 we need $\omega=J^T\eta$ for some $\eta$. Write $\eta=\rho(\cos\beta,\sin\beta)$, with $\rho>0$ because $\omega\neq0$. Row $k$ is
-
-$$
-\omega_k=u_k^T\eta=\rho r_k(-\sin\theta_k\cos\beta+\cos\theta_k\sin\beta)=-\rho r_k\sin(\theta_k-\beta).
-$$
-
-This gives the sine, and the cosine follows up to sign. Then
-
-$$
-e^{-i\beta}z=\sum_kr_k\left[\cos(\theta_k-\beta)+i\sin(\theta_k-\beta)\right]=\sum_k\varepsilon_k\sqrt{r_k^2-\frac{\omega_k^2}{\rho^2}}-\frac{i}{\rho}\sum_k\omega_k .
-$$
-
-Take the squared modulus and use $z=m$. $\blacksquare$
-
-Replacing $(\omega_0,\rho)$ by $(c\omega_0,c\rho)$ with $c>0$ changes nothing above. So for $\omega_0>0$ the undamped equilibrium poses do not depend on $\omega_0$. For $\omega_0=0$, $P\omega=0$, and every undamped pose with $z=m$ is an equilibrium.
-
-### A.4 Which equilibria attract the motion?
-
-Not every equilibrium is a danger. A ball can rest on top of a hill, but the smallest push makes it roll away. Only equilibria that pull nearby motions towards them can freeze the circles.
-
-Our motion always goes uphill on $\Phi$ (Proposition A1), so it is attracted by the local *maxima* of $\Phi$. We look for them among the poses that keep the tip on the mouse, because with a still mouse the motion stays there. This set of poses is called the *fiber* of $m$. To recognize a maximum we use the second derivatives of $\Phi$ along the fiber. They turn out to be described by only $N$ numbers, $H_1,\dots,H_N$, one per circle.
-
-**Proposition A4 (attracting equilibria).** At an undamped equilibrium, let $H_k=\rho r_k\cos(\theta_k-\beta)$ and let $H$ be the diagonal matrix with entries $H_1,\dots,H_N$. If $y^THy<0$ for all nonzero $y\in\ker J$, the equilibrium is asymptotically stable for the motion $\theta'=P\omega$ on the fiber $\lbrace\theta:z(\theta)=m\rbrace$. This condition requires at most two of the $H_k$ to be positive.
-
-*Proof.* Near this pose $J$ has rank 2, so the fiber is a smooth manifold with tangent space $\ker J$. Let $\Lambda(\theta)=\omega^T\theta-\eta^Tz(\theta)$. On the fiber, $\Phi=\Lambda+\eta^Tm$, so $\Phi$ and $\Lambda$ differ by a constant. The full gradient of $\Lambda$ at the equilibrium is $\omega-J^T\eta=0$, so the second derivative of $\Phi$ along the fiber is the Hessian of $\Lambda$ restricted to $\ker J$. Because $z$ is a sum of functions of single angles, this Hessian is diagonal, with entries
-
-$$
--\eta^T\frac{\partial^2z}{\partial\theta_k^2}=r_k\eta^T\begin{pmatrix}\cos\theta_k\\ \sin\theta_k\end{pmatrix}=\rho r_k\cos(\theta_k-\beta)=H_k .
-$$
-
-So $\Phi$ has a strict, nondegenerate local maximum on the fiber, and the equilibrium is isolated there. By Proposition A1, $\Phi$ increases strictly except at equilibria. So it is a strict Lyapunov function, i.e. a quantity that changes in one direction along every nearby motion and is extremal only at the equilibrium. By Lyapunov's theorem, the equilibrium is asymptotically stable: motions that start close to it stay close and converge to it.
-
-If three $H_k$ were positive, $H$ would be positive definite on a 3-dimensional coordinate subspace. That subspace meets $\ker J$, which has codimension 2, in a nonzero vector: a contradiction. $\blacksquare$
-
-Together, the last two propositions give a practical test: go through the list of equilibria and keep those that attract the motion and lie inside the window.
-
-**Observed (freezing).** We scanned Proposition A3 numerically with the test of Proposition A4, for $5\le N\le20$ and all slider values of $q$. The scan looked for undamped attracting equilibria inside the window, i.e. with $|m|\le C\approx0.83R$. It found **none for $q\le0.2$**. For larger $q$ they appear, first near the corners:
-
-| $N$ | smallest $q$ with an attracting equilibrium | smallest $\lvert m\rvert/R$ at $q=1$ |
-|---|---|---|
-| 5 | 0.25 | 0.60 |
-| 6 | 0.30 | 0.56 |
-| 8 | 0.40 | 0.62 |
-| 10 | 0.45 | 0.66 |
-| 12 | 0.50 | 0.68 |
-| 16 | 0.55 | 0.71 |
-| 20 | 0.60 | 0.73 |
-
-So chains of nearly equal circles can freeze, and strongly decreasing ones do not seem to. The scan uses a finite grid in $\rho$, so it is evidence and not a proof.
-
-Direct simulation agrees. None of 480 runs with $q\le0.2$ froze (several values of $N$ from 5 to 60). With $q=1$, runs froze for $N=5$ (13 of 50), $N=12$ (5 of 40) and $N=20$ (2 of 30), all with $|m|\ge0.6R$.
-
-### A.5 Residual error of a still tip
-
-In this version the circles still turn when the tip rests, so the arc error of Section 10 never disappears.
-
-**Corollary A1.** If $\nu_n\to0$, and from some step on all steps are undamped with $\sum_kr_k(\theta_k')^2\le B$, then
-
-$$
-\limsup_{n\to\infty}|e_n|\le\frac{1}{h\lambda}\cdot\frac{h^2B}{2}=\frac{hB}{2\lambda}.
-$$
-
-*Proof.* Take norms in Proposition 16 and sum the geometric series with ratio $1-h\lambda$. $\blacksquare$
-
-**Observed** ($N=20$, $q=0.1$, one mouse position, $B$ measured during the run).
-
-| $h$ | bound $hB/(2\lambda)$ | largest error |
-|---|---|---|
-| 1/240 | 0.52 px | 0.24 px |
-| 1/480 | 0.25 px | 0.12 px |
-| 1/960 | 0.13 px | 0.06 px |
-
-Over 40 mouse positions, the largest error was 0.27 px for $N=20$ and 1.4 px for $N=60$, where the natural speeds reach $30\omega_0$. In damped poses it can be larger: up to about 5 px for $N=5$ and $N=6$.
-
-## References
-
-1. D. E. Whitney, "Resolved motion rate control of manipulators and human prostheses", *IEEE Transactions on Man-Machine Systems* 10(2), 47–53, 1969.
-2. A. Liégeois, "Automatic supervisory control of the configuration and behavior of multibody mechanisms", *IEEE Transactions on Systems, Man, and Cybernetics* 7(12), 868–871, 1977.
-3. Y. Nakamura and H. Hanafusa, "Inverse kinematic solutions with singularity robustness for robot manipulator control", *Journal of Dynamic Systems, Measurement, and Control* 108, 163–171, 1986.
-4. C. W. Wampler, "Manipulator inverse kinematic solutions based on vector formulations and damped least-squares methods", *IEEE Transactions on Systems, Man, and Cybernetics* 16(1), 93–101, 1986.
-5. C. A. Klein and C. H. Huang, "Review of pseudoinverse control for use with kinematically redundant manipulators", *IEEE Transactions on Systems, Man, and Cybernetics*, 1983.
-6. S. R. Buss, "Introduction to inverse kinematics with Jacobian transpose, pseudoinverse and damped least squares methods", 2004.
-7. "Tentacles", Emergent Mind, <https://www.emergentmind.com/visualizations/tentacles>.
-8. A. Aristidou and J. Lasenby, "FABRIK: a fast, iterative solver for the inverse kinematics problem", *Graphical Models*, 2011. <https://andreasaristidou.com/FABRIK>
+**What is specific to this project.** It combines the two: the secondary goal is a set of Fourier-like speeds, scaled by the speed of the mouse, so that a mouse-following arm looks like epicycles while it moves and rests when the mouse does.

@@ -61,7 +61,7 @@ function activity(svx, svy) {
   return speed / (speed + HALF_SPEED);
 }
 
-function step(state, r, omega, mouse, { lambda, kappa, rest }, dt) {
+function step(state, r, omega, mouse, { lambda, kappa }, dt) {
   const reach = 0.98 * r.reduce((a, b) => a + b, 0);
   const shrink = Math.min(1, reach / (Math.hypot(mouse[0], mouse[1]) || 1));
   const mx = mouse[0] * shrink, my = mouse[1] * shrink;
@@ -75,10 +75,7 @@ function step(state, r, omega, mouse, { lambda, kappa, rest }, dt) {
   const vx = state.svx + lambda * (state.sx - zx);
   const vy = state.svy + lambda * (state.sy - zy);
 
-  if (rest) {
-    const g = activity(state.svx, state.svy);
-    omega = omega.map(w => g * w);
-  }
-  const rate = angularVelocity(state.theta, r, omega, vx, vy);
+  const g = activity(state.svx, state.svy);
+  const rate = angularVelocity(state.theta, r, omega.map(w => g * w), vx, vy);
   for (let k = 0; k < r.length; k++) state.theta[k] += dt * rate[k];
 }

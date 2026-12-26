@@ -3,8 +3,7 @@
 const DT = 1 / 240;   // simulation step (s)
 const REACH = 1.2;    // total arm length / distance from center to a corner
 
-// rest: true makes the circles stop when the mouse stops.
-function start({ rest }) {
+function start() {
   const canvas = document.getElementById("canvas");
   const ctx = canvas.getContext("2d");
   const panel = createPanel(configure);
@@ -39,7 +38,7 @@ function start({ rest }) {
     if (last !== null) pending += Math.min(0.1, (now - last) / 1000);
     last = now;
     while (pending >= DT) {
-      step(state, radii, omega, mouse, { ...params, rest }, DT);
+      step(state, radii, omega, mouse, params, DT);
       pending -= DT;
       clock += DT;
     }
