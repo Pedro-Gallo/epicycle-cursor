@@ -8,42 +8,29 @@ Move the mouse and the circles turn to follow it. Stop, and they come to rest. P
 
 ## The idea
 
-Fourier epicycles are a well-known animation: circles riding on circles, each turning at a constant speed, while the last one draws a picture. The picture has to be known in advance, because it determines the size and speed of every circle.
+Fourier epicycles are a well-known [animation](https://www.youtube.com/watch?v=r6sGWTCMz2k&t=43s) (video by 3Blue1Brown). Circles ride on circles, each turning at a constant speed, and the tip of the last radius draws a picture. In this case, the picture has to be known in advance, because it determines the size and speed of every circle.
 
-This project keeps the look but drops the picture. The only input is the mouse, and nobody knows where it will go next. The circles keep their sizes, so the only thing that can react is how they turn.
+This project does something similar, but it tracks the mouse instead of a picture. With a set of fixed radii, the circles turn so that the tip follows the mouse (with some restrictions, to make the movement smoother).
 
 ## How it works
 
 The chain is treated as a robot arm with one joint per circle. At every step:
 
 1. The mouse position is smoothed, so that the motion has no jerks.
-2. Each circle gets a speed at which it would like to turn, as in Fourier epicycles. These speeds fade to zero as the mouse stops.
+2. Each circle gets a speed at which it would like to turn, as in Fourier epicycles.
 3. Many combinations of rotations move the tip in the same way. The code picks the one closest to those preferred speeds.
 
-The third step is a small least-squares problem with an exact formula, so it is fast even with many circles. The [paper](docs/paper.md) derives it step by step and proves its main properties, including that the circles always come to rest.
+The third step is a small least-squares problem with an exact formula, so it is fast even with many circles. 
+
+The [docs/paper.md](docs/paper.md) derives it step by step and proves its main properties, including that the circles always come to rest.
 
 ## Settings
 
 | Setting | Effect |
 |---|---|
-| Circles N | number of circles; more circles means smaller ones |
+| Circles N | number of circles |
 | Last / first size q | size of the last circle compared with the first |
 | Eagerness λ | how fast the tip corrects its error |
 | Mouse smoothing κ | higher values follow the mouse more closely, with less smoothing |
 | Natural speed | how fast the circles like to turn while the mouse moves |
 | Trail | how long the trail lasts, in seconds |
-
-## Run it locally
-
-Download the repo and open `still.html`. It is plain HTML, JavaScript and Canvas, with nothing to install or build.
-
-## Files
-
-| File | Content |
-|---|---|
-| `still.html` | the page |
-| `js/solver.js` | the math |
-| `js/draw.js` | the drawing |
-| `js/panel.js` | the settings and their default values |
-| `js/main.js` | the animation loop |
-| `docs/paper.md` | the full explanation, with proofs |
