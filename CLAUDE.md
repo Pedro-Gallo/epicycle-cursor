@@ -11,7 +11,7 @@ A chain of circles (epicycles) whose tip follows the mouse. It will later become
 
 ## Resting with the mouse
 
-The page is `still.html`. The circles rest when the mouse stops: the natural speeds are multiplied by `|s'| / (|s'| + HALF_SPEED)`, where `s'` is the velocity of the smoothed mouse. The paper calls this factor the activity.
+The page is `index.html`. The circles rest when the mouse stops: the natural speeds are multiplied by `|s'| / (|s'| + HALF_SPEED)`, where `s'` is the velocity of the smoothed mouse. The paper calls this factor the activity.
 
 ## Decisions
 

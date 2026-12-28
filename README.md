@@ -2,7 +2,7 @@
 
 A chain of circles whose tip follows your mouse.
 
-**[Try it in your browser](https://pedro-gallo.github.io/epicycle-cursor/still.html)**
+**[Try it in your browser](https://pedro-gallo.github.io/epicycle-cursor/)**
 
 Move the mouse and the circles turn to follow it. Stop, and they come to rest. Press **H** to show the settings.
 
