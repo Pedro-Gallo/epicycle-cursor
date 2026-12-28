@@ -18,9 +18,8 @@ The page is `index.html`. The circles rest when the mouse stops: the natural spe
 | Decision | Reason |
 |---|---|
 | Fixed radii, free angles (inverse kinematics) | Constant speeds cannot react to the mouse, a DFT of recent samples changes the radii, and moving the base only makes the chain orbit the cursor |
-| Radii shrink by a constant ratio | With `k^(-p)` the first circles were too big and the last ones looked all the same |
-| Arm length is 1.2 times the center-to-corner distance | With 1.5 the circles were too big |
-| First size capped at 0.7 of the sum of the others | Avoids a hole around the center; only acts for N = 5 or 6 with small q |
+| Radii shrink in equal steps | With `k^(-p)` the first circles were too big and the last ones looked all the same. A constant ratio needed a cap on the first circle to avoid a hole around the center; equal steps do not |
+| Arm length is 1.05 times the center-to-corner distance | A longer arm means bigger circles; 1.5 was too big, and 1.2 was later shortened too |
 | Classic scripts, not ES modules | The pages must open by double-click, and browsers block modules on `file://` |
 
 The default slider values are in `js/panel.js` and were chosen by eye.
@@ -28,7 +27,8 @@ The default slider values are in `js/panel.js` and were chosen by eye.
 ## Known behavior
 
 - Most of the visible delay comes from the mouse smoothing: about `2 / kappa` seconds at constant speed. Raise `kappa` to reduce it; `lambda` does not help.
-- For N = 5 or 6, the tip can briefly lose accuracy near singular poses.
+- For short chains (seen for N up to 10), the tip can briefly lose accuracy near singular poses.
+- Near the window corners the arm is almost straight, so damping is common there.
 
 ## Conventions
 

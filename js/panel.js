@@ -29,7 +29,7 @@ function createPanel(onChange) {
     onChange();
   });
   form.addEventListener("submit", e => e.preventDefault());
-  form.hidden = !form.hidden;
+  form.hidden = true;
   addEventListener("keydown", e => {
     if (e.key.toLowerCase() === "h") form.hidden = !form.hidden;
   });
